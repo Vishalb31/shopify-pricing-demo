@@ -1,0 +1,45 @@
+<div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+  <label for="zip-code-input"><strong>Enter ZIP Code for Pricing:</strong></label><br>
+  <input type="text" id="zip-code-input" placeholder="e.g. 75028" style="padding: 8px; margin-top: 5px; width: 60%;">
+  <button id="check-price-btn" type="button" style="padding: 8px 15px; background: #000; color: #fff; cursor: pointer;">Check Price</button>
+  <p id="price-result" style="margin-top: 10px; font-weight: bold; color: #d32f2f; font-size: 1.2em;"></p>
+</div>
+
+<script>
+  document.getElementById('check-price-btn').addEventListener('click', async function() {
+    const zipCode = document.getElementById('zip-code-input').value;
+    const resultText = document.getElementById('price-result');
+    
+    if (!zipCode) {
+      resultText.innerText = "Please enter a ZIP code.";
+      return;
+    }
+
+    resultText.innerText = "Calculating...";
+
+    try {
+      // Calling your Ngrok backend
+      const response = await fetch("https://elinor-undandled-stephnie.ngrok-free.dev/get_price", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          zip_code: zipCode,
+          product_id: "{{ product.id }}"
+        })
+      });
+
+      const data = await response.json();
+      
+      if (data.status === "success") {
+        resultText.innerText = "Estimated Price: $" + data.price;
+      } else {
+        resultText.innerText = "Error calculating price.";
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      resultText.innerText = "Error connecting to server. Make sure Ngrok is running!";
+    }
+  });
+</script>
